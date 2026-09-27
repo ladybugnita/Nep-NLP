@@ -104,3 +104,24 @@ Template:
 - Human data plan: dictation method → `data/nepnorm_gold/spell_gold.csv` →
   `python scripts/eval_spell.py`.
 - Tests: `pytest` → 95 passed.
+
+## 2026-09-27 — Step 5: API integration (ML service + Spring Boot)
+- ML service 0.2.0: `/normalize`, `/analyze` (trace + prediction with `uncertain` state
+  [a-priori threshold 0.5 / margin 0.1, `calibrated: false`] + raw-input prediction +
+  occlusion explanation + timings); `/spellcheck` → nepnorm engine (old response fields
+  kept, `details`/`source`/`engine` added; edit-distance checker as fallback);
+  `/transliterate` → code-mix aware. Backend: `/api/normalize`, `/api/analyze` (persisted
+  as tool `analyze:<task>`), DTOs snake_case, request validation.
+- **Finding (data, not code):** "yo movie ekdam ramro cha" (positive) → नकारात्मक 0.63.
+  Occlusion: एकदम alone pushes +0.54 toward negative. In `sentiment_train.csv` एकदम occurs
+  only in 6 negative rows (template copies). Spurious correlation from template data.
+  NOT patched (no data edits, no model tuning to hide it) — needs the real dataset.
+- Normalization visibly changes predictions on Romanized/Preeti input (raw input →
+  तटस्थ ~0.37 "uncertain"; normalized → confident label). Illustrative only; no metric.
+- Fixes from the probe: "ma" after a noun → मा (context rule); news loanwords added to
+  English lexicon (budget, parliament, …; LM rebuilt); first-person verb forms in lexicon.
+- Pre-existing issue found: backend fails to START without MongoDB
+  (`auto-index-creation: true`). Relevant for free-tier deploy → Step 7.
+- Tests: ML 105 passed; backend 11 passed (3 pre-existing + 8 new, incl. contract tests
+  against captured real ML responses). End-to-end Java → Python verified locally.
+- Perf: docs/PERFORMANCE.md (cold start 5.5 s; /analyze p50 21 ms / p95 40 ms, local).

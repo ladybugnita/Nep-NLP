@@ -1,7 +1,11 @@
 package com.nepnlp.controller;
 
 import com.nepnlp.dto.AnalysisResponse;
+import com.nepnlp.dto.AnalyzeRequest;
+import com.nepnlp.dto.AnalyzeResponse;
 import com.nepnlp.dto.FeedbackRequest;
+import com.nepnlp.dto.NormalizeRequest;
+import com.nepnlp.dto.NormalizeResponse;
 import com.nepnlp.dto.SpellCheckResponse;
 import com.nepnlp.dto.TextRequest;
 import com.nepnlp.dto.TranslationRequest;
@@ -23,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api")
-@Tag(name = "NepNLP", description = "Nepali NLP tools: news, sentiment, spell-check, translation")
+@Tag(name = "NepNLP", description = "Nepali NLP tools: normalization, analysis, news, sentiment, spell-check, translation")
 public class NlpController {
 
     private final NlpService service;
@@ -60,6 +64,20 @@ public class NlpController {
     @PostMapping("/transliterate")
     public TransliterationResponse transliterate(@Valid @RequestBody TextRequest req) {
         return service.transliterate(req.text());
+    }
+
+    @Operation(summary = "Normalize real-world Nepali text (Unicode, Preeti, script detection, "
+            + "transliteration, spelling) and return every step")
+    @PostMapping("/normalize")
+    public NormalizeResponse normalize(@Valid @RequestBody NormalizeRequest req) {
+        return service.normalize(req);
+    }
+
+    @Operation(summary = "Normalize -> classify (sentiment | news) -> explain, with an 'uncertain' "
+            + "state and the raw-input prediction for comparison")
+    @PostMapping("/analyze")
+    public AnalyzeResponse analyze(@Valid @RequestBody AnalyzeRequest req) {
+        return service.analyze(req);
     }
 
     @Operation(summary = "Which ML tools are loaded and at which tier")
