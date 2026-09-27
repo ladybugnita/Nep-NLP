@@ -1,0 +1,45 @@
+# Casual sentences for Romanized-typing volunteers (written for NepNLP, 2026-09-27 — not
+# copied from any source). English words that people usually keep in English are shown in
+# Latin letters. Ask volunteers to type each sentence the way THEY would on their phone
+# (Messenger/Viber style) — do not correct their spelling; variation is the point.
+# Format: <prompt_id><TAB><sentence>
+R01	तिमी कहाँ छौ?
+R02	म घर जाँदैछु, पछि कुरा गरौँला।
+R03	आज धेरै गर्मी छ।
+R04	खाना खायौ?
+R05	यो movie एकदम राम्रो थियो।
+R06	भोलि मेरो exam छ, पढ्नुपर्छ।
+R07	दाइ, कति बजे आउनुहुन्छ?
+R08	हिजो बजारमा धेरै भीड थियो।
+R09	मलाई यो phone मन पर्यो तर अलि महँगो छ।
+R10	service एकदमै ढिलो भयो, म खुसी छैन।
+R11	आमाले मिठो खाना पकाउनुभयो।
+R12	बाटोमा traffic jam छ, ढिलो हुन्छ।
+R13	साथीहरूसँग घुम्न गएको थिएँ।
+R14	तपाईंलाई कस्तो छ, सञ्चै हुनुहुन्छ?
+R15	यो गीत सुन्दा रमाइलो लाग्छ।
+R16	किन यति रिसाएको?
+R17	मेरो laptop बिग्रियो, बनाउन लैजानुपर्छ।
+R18	बिहान सबेरै उठ्नुपर्छ।
+R19	धन्यवाद है, तपाईं नभएको भए के हुन्थ्यो।
+R20	यो video share गर न।
+R21	गाउँमा बिजुली गएको छ।
+R22	नेपालको टोलीले आज जित्यो।
+R23	ठिक छ, म पछि फोन गर्छु।
+R24	कति पैसा लाग्छ?
+R25	खाना त मिठो थियो तर delivery ढिलो भयो।
+R26	सरकारले नयाँ नियम ल्यायो रे।
+R27	मलाई भोक लाग्यो।
+R28	हामी शनिबार पोखरा जाँदैछौँ।
+R29	यो किताब पढ्न लायक छ।
+R30	bro, भोलि college आउँछस्?
+R31	पानी परिरहेको छ, छाता लिएर जाऊ।
+R32	उसले मलाई कहिल्यै बुझेन।
+R33	नयाँ वर्षको शुभकामना!
+R34	यो shop को price अलि बढी छ।
+R35	म एकछिनमा आइपुग्छु।
+R36	काम सकियो?
+R37	अब के गर्ने होला?
+R38	दिदीको बिहे अर्को महिना छ।
+R39	online class मा internet ले धोका दियो।
+R40	सबैलाई नमस्कार!

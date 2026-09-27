@@ -10,6 +10,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
+COPY nepnorm ./nepnorm
 COPY data ./data
 
 RUN mkdir -p /app/models_store

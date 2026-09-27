@@ -34,6 +34,10 @@ ml-service/data/news_train_full.csv
 # Gold-set pool + generated labelling tool embed scraped text (re-generate as needed).
 ml-service/data/gold/
 ml-service/tools/label_news.html
+# Embeds a third-party font (not ours to redistribute).
+ml-service/tools/preeti_font_check.html
+# Local evaluation outputs
+ml-service/results/
 
 # ---- Env / secrets ----
 .env

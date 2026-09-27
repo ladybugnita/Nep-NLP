@@ -16,20 +16,12 @@ References:
 from __future__ import annotations
 
 import re
-import unicodedata
+
+# Unicode-level normalization lives in the standalone nepnorm package (single source of
+# truth); re-exported here so existing imports keep working.
+from nepnorm.unicode import ZERO_WIDTH, normalize_unicode, remove_zero_width  # noqa: F401
 
 from .stopwords import NEPALI_STOPWORDS
-
-ZERO_WIDTH = "".join(
-    [
-        "​",  
-        "‌",  
-        "‍",  
-        "﻿",  
-        "­",  
-    ]
-)
-_ZERO_WIDTH_RE = re.compile(f"[{ZERO_WIDTH}]")
 
 _DEVANAGARI_DIGITS = "०१२३४५६७८९"
 _ASCII_DIGITS = "0123456789"
@@ -54,16 +46,6 @@ _SENT_SPLIT_RE = re.compile(r"[।॥?!]+|(?<!\d)\.(?!\d)")
 # so punctuation is never treated as a word (which would be flagged as a misspelling).
 _DEV_LETTERS = r"ऀ-ॣॱ-ॿ"  # Devanagari letters/matras (no danda/digits)
 _TOKEN_RE = re.compile(rf"[{_DEV_LETTERS}A-Za-z0-9]+")
-
-def normalize_unicode(text: str) -> str:
-    """Canonical composition (NFC) so equivalent forms become identical."""
-    return unicodedata.normalize("NFC", text)
-
-
-def remove_zero_width(text: str) -> str:
-    """Strip zero-width joiners/spaces that keyboards insert inconsistently."""
-    return _ZERO_WIDTH_RE.sub("", text)
-
 
 def devanagari_digits_to_ascii(text: str) -> str:
     return text.translate(_DEV_TO_ASCII)
