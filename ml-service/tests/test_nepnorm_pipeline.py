@@ -26,9 +26,10 @@ class Upper:
 
 
 def test_default_steps_and_trace():
-    r = normalize("मलाई yo phone मन पर्‍यो|")
-    assert [s.name for s in r.steps] == ["unicode", "legacy", "detect", "transliterate"]
-    uni, leg, det, tr = r.steps
+    r = normalize("मलाई yo phone मन पर्\u200dयो|")
+    assert [s.name for s in r.steps] == ["unicode", "legacy", "detect", "transliterate", "spell"]
+    uni, leg, det, tr, sp = r.steps
+    assert not sp.changed
     assert not leg.changed and leg.details["lines_converted"] == []
     assert uni.enabled and uni.changed
     assert uni.details["zero_width_removed"] == 1 and uni.details["danda_fixed"] == 1
@@ -40,9 +41,9 @@ def test_default_steps_and_trace():
 
 
 def test_disable_step_is_recorded_and_skipped():
-    r = normalize("पर्‍यो", disable=["unicode"])
+    r = normalize("पर्\u200dयो", disable=["unicode"])
     assert r.steps[0].enabled is False and r.steps[0].output == r.steps[0].input
-    assert r.text == "पर्‍यो"
+    assert r.text == "पर्\u200dयो"
 
 
 def test_disable_detect_gives_no_detection():

@@ -1,7 +1,7 @@
 """Command-line interface.
 
     python -m nepnorm "yo movie ekdam ramro cha"
-    python -m nepnorm --json "मलाई यो phone मन पर्‍यो"
+    python -m nepnorm --json "मलाई यो phone मन पर्\u200dयो"
     echo "timro naam k ho" | python -m nepnorm --disable unicode
 """
 

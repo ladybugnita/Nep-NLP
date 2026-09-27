@@ -81,8 +81,8 @@ def test_ablation_switches():
 def test_step_keeps_english_in_code_mixed_text():
     r = normalize("yo movie ekdam ramro cha")
     assert r.text == "यो movie एकदम राम्रो छ"
-    tr = r.steps[-1]
-    assert tr.name == "transliterate" and tr.details["mode"] == "script-aware"
+    tr = next(s for s in r.steps if s.name == "transliterate")
+    assert tr.details["mode"] == "script-aware"
     assert tr.details["kept_english"] == 1
     assert {c["from"] for c in tr.details["changes"]} == {"yo", "ekdam", "ramro", "cha"}
 
@@ -90,7 +90,7 @@ def test_step_keeps_english_in_code_mixed_text():
 def test_without_detection_everything_latin_is_converted():
     # The "no script awareness" ablation: English words get mangled.
     r = normalize("yo movie ekdam ramro cha", disable=["detect"])
-    assert r.steps[-1].details["mode"] == "all-latin"
+    assert next(s for s in r.steps if s.name == "transliterate").details["mode"] == "all-latin"
     assert "movie" not in r.text
 
 

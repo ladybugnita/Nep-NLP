@@ -3,8 +3,7 @@
 Every run returns a full trace (input/output/details/latency per step), which serves both
 the ablation experiments (disable one step at a time) and the app's live "how it works" view.
 
-Default order: ``unicode`` → ``legacy`` → ``detect`` → ``transliterate``. The ``spell``
-step (Step 4) plugs in the same way.
+Default order: ``unicode`` → ``legacy`` → ``detect`` → ``transliterate`` → ``spell``.
 """
 
 from __future__ import annotations
@@ -15,6 +14,7 @@ from typing import Iterable, Protocol
 
 from .detect import _TOKEN_RE, ScriptDetector, default_detector
 from .legacy import convert_legacy
+from .spell import SpellCorrector, SpellPolicy, check_words
 from .structs import NormalizationResult, Script, StepTrace
 from .transliterate import Transliterator, default_transliterator
 from .unicode import unicode_normalize
@@ -105,6 +105,20 @@ class TransliterateStep:
         }
 
 
+class SpellStep:
+    """Akshara-aware spelling correction of Devanagari words (conservative auto-fix)."""
+
+    name = "spell"
+
+    def __init__(self, corrector: SpellCorrector | None = None,
+                 policy: SpellPolicy | None = None) -> None:
+        self._corrector = corrector
+        self._policy = policy
+
+    def apply(self, text: str, ctx: dict) -> tuple[str, dict]:
+        return check_words(text, self._corrector, self._policy)
+
+
 class Pipeline:
     def __init__(self, steps: Iterable[Step]) -> None:
         self.steps = list(steps)
@@ -114,7 +128,7 @@ class Pipeline:
 
     @classmethod
     def default(cls) -> "Pipeline":
-        return cls([UnicodeStep(), LegacyStep(), DetectStep(), TransliterateStep()])
+        return cls([UnicodeStep(), LegacyStep(), DetectStep(), TransliterateStep(), SpellStep()])
 
     @property
     def step_names(self) -> list[str]:
@@ -151,4 +165,4 @@ def normalize(text: str, *, disable: Iterable[str] = ()) -> NormalizationResult:
     return default_pipeline().run(text, disable=disable)
 
 
-__all__ = ["Step", "UnicodeStep", "LegacyStep", "DetectStep", "TransliterateStep", "Pipeline", "default_pipeline", "normalize"]
+__all__ = ["Step", "UnicodeStep", "LegacyStep", "DetectStep", "TransliterateStep", "SpellStep", "Pipeline", "default_pipeline", "normalize"]

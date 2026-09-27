@@ -28,7 +28,7 @@ import random
 
 HALANT = "्"
 NUKTA = "़"
-_ZW = "‌‍"
+_ZW = "\u200c\u200d"
 
 CONSONANTS: dict[str, tuple[str, ...]] = {
     "क": ("k",), "ख": ("kh",), "ग": ("g",), "घ": ("gh",), "ङ": ("ng",),
