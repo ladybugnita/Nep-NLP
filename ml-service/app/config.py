@@ -8,7 +8,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 SAMPLES_DIR = DATA_DIR / "samples"
-DICT_DIR = DATA_DIR / "dictionaries"
+# The Nepali wordlist lives in the nepnorm package (it is shared with normalization).
+DICT_DIR = BASE_DIR / "nepnorm" / "data"
 
 MODELS_DIR = Path(os.getenv("NEPNLP_MODELS_DIR", BASE_DIR / "models_store"))
 MODELS_DIR.mkdir(parents=True, exist_ok=True)

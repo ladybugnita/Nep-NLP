@@ -1,0 +1,59 @@
+# High-frequency Romanized Nepali words and their common chat spellings.
+# Hand-curated for the NepNLP script detector (v0, 2026-09-27). TODO(human): review with
+# native speakers and extend from real collected data. Whitespace-separated; '#' = comment.
+# Words that are ALSO common English (man, par, u) are listed in both files on purpose —
+# the detector treats them as ambiguous and decides from context.
+
+# pronouns / determiners
+ma malai mero meri mera maile hami hamro hamra hamile hamilai
+timi timro timra timile timilai tapai tapain tapaai tapaain tapailai tapaailai tapaiko
+hajur hajurko hajurlai u uni unko unka unle unlai usko uslai usle uha uhaa uhako
+yo yi yiniharu yaha yahaa yata tyo ti tyaha tyahaa tyata tyasko yasko yasle tyasle
+k ke kei kehi kohi kun kasto kasti kasta kasari kina kaha kahaa kahile kati kaso
+sabai sab jaha jahile jun jasto jasle aafu aafno afno aphno aafai
+
+# be / have
+ho hoina haina hoi hola hos hunu huncha hunchha hunxa hunna hudaina hudaina hune
+chha cha xa chhu chu xu chhau chau xau chhan chan xan chhin chin xin chhaina chaina
+xaina chhainan chainan thiyo thyo thio thiye thie thiyau thiyen thiena thiyena
+bhayo vayo bhaye vaye bhako bhaeko vaeko bhaisakyo bhai sakyo bhanda vanda
+
+# frequent verbs
+garnu garne garchu garchhu garxu garchau garxau garcha garchha garxa gardai gardaina
+gardina gareko garyo gare garera garnus garnuhos gara gar gardachhu garnuparcha
+jaanu janu jane jaane jaanchu janchu janxu jaau jau jaun gayo gaye gaeko gako jadai
+aaunu aunu aaune aune aauchu auchu aayo ayo aaye aye aaeko aako aaudai audai aaija aija
+dinu dine dinchu dinxu deu diyo dieko diye dinus dinuhos linu line linchu linxu lyau
+liyo lieko khanu khane khanchu khanxu khayo khaeko khaau khau khaaera piunu piyo
+basnu basne basyo basera bolnu bolyo bolchha bolxa bhannu bhanne bhanchu bhanxu bhana
+bhanyo vanyo bhaneko vaneko sakchu sakxu saknu sakdina sakdaina sakyo sakiyo parchha
+parcha parxa paryo pareko pardaina lagyo laagyo lagchha lagcha lagxa laagchha lagdaina
+dekhnu dekhyo dekheko herne hera hernu sunnu sunyo suneko sochnu sochyo bujhnu bujhyo
+bujhena bujhchu bujhxu chahiyo chahinchha chahinxa chaahiyo chahanchu milyo mildaina
+pugyo pugeko rakhnu rakhyo sikne sikyo padhnu padhyo lekhnu lekhyo kinnu kinyo becheko
+
+# adjectives / adverbs
+ramro raamro ramri ramra naramro naraamro dherai dherei thorai ali alik alikati
+thik theek thikai thikcha ekdam ekdamai sahi sahrai sarai sarhai nikai ati jhan
+naya purano thulo sano thuli sani mitho meetho mitho sajilo garo gaaro mahango sasto
+chito dhilo sundar khusi khushi dukhi bekar bekaar jhur ghatiya bakwas majja maja
+majjale kamal gajjab gajab hawa ramailo naramailo chokho kharab kharaab
+
+# particles / conjunctions / postpositions
+ni ta ra ki ani tara ta pani nai chai chahi re rey la hai hi kya khai aru arko
+ma maa lai laai le ko ka ki bata baata dekhi samma sanga sang sangai pachhi paxi
+pachi agadi agaadi bhitra bahira mathi muni tira najik hunale garda bhane bhanera
+ahile aile ailey aaja aja bholi hijo parsi pheri feri sadhai kahilyai hijoaja ajhai
+ajha abo aba aba ta ho ni hola ki
+
+# people / things
+dai daju didi bhai bahini aama ama buwa baba baa bua hajurbuwa hajuraama sathi saathi
+keta keti manchhe manxe manche maanchhe jana ghar gaun gaau desh sahar thau thaau
+kaam kam paisa rupiya maya man mann dil jindagi jiban samay samaya din raat bihana
+beluka diuso barsa mahina hapta khana khaana pani chiya bhat dal tarkari mitho
+kura kuraa bato baato gaadi gadi bideshi bidesh nepali nepal kathmandu pokhara
+sarkar neta chunab bikas samasya samadhan
+
+# greetings / social
+namaste namaskar dhanyabad dhanyabaad dhanyawad subha shubha subhakamana badhai
+sanchai sanchaai sancho maaf maf hajurlai jaun jaaun ramrai

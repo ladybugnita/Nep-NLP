@@ -1,0 +1,69 @@
+# Common English words, with extra coverage of words that appear in Nepali–English
+# code-mixed text (tech, social media, reviews, school/work, food, travel).
+# Hand-curated for the NepNLP script detector (v0, 2026-09-27). TODO(human): review.
+# Whitespace-separated; '#' = comment. Ambiguous with Romanized Nepali on purpose: man par u
+
+# function words
+the be to of and a in that have i it for not on with he as you do at this but his by
+from they we say her she or an will my one all would there their what so up out if
+about who get which go me when make can like time no just him know take people into
+year your good some could them see other than then now look only come its over think
+also back after use two how our work first well way even new want because any these
+give day most us is are was were been being has had did does done said made got going
+went gone am im its it's dont don't didnt didn't cant can't wont won't isnt isn't
+very really too much many more less few lot lots always never often sometimes
+why where here while still again already yet ever every each both either neither
+should must might may shall us them those whom whose something nothing everything
+anything someone everyone anyone nobody myself yourself himself herself ourselves
+
+# verbs
+love hate need feel try ask tell call keep let put mean seem leave help talk turn
+start show hear play run move live believe hold bring happen write provide sit stand
+lose pay meet include continue set learn change lead understand watch follow stop
+create speak read allow add spend grow open walk win offer remember consider appear
+buy wait serve die send expect build stay fall cut reach kill remain suggest raise
+pass sell require report decide pull check book order share post like comment
+subscribe download upload update login logout signup install delete save click
+select search browse chat text message reply forward block report scroll swipe
+charge fix repair clean cook eat drink sleep wake travel drive ride visit enjoy
+recommend review rate complain refund cancel deliver return exchange trust hope
+thank thanks please sorry welcome congratulate miss care worry fight agree disagree
+
+# adjectives / adverbs
+good bad nice great best worst better worse awesome amazing excellent perfect super
+cool fine okay ok fantastic beautiful ugly cute pretty happy sad angry funny boring
+interesting terrible horrible poor rich cheap expensive costly fast slow quick easy
+hard difficult simple busy free available late early hot cold new old young big
+small large little long short high low full empty true false real fake right wrong
+important special different same clear sure strong weak safe dangerous healthy sick
+tired lazy smart stupid crazy honest rude polite friendly helpful useless useful
+fresh tasty delicious spicy sweet salty bitter dirty clean quiet loud nearby
+total overall basically actually literally seriously definitely probably maybe
+exactly especially finally usually recently currently simply totally
+
+# nouns: tech / social media
+phone mobile smartphone call video movie film song music photo picture selfie post
+page group profile account password email internet wifi network data app apps
+website site link online offline computer laptop tablet screen battery charger
+camera software hardware system server bug version feature notification status
+story reel live stream channel youtube facebook tiktok instagram twitter google
+viber whatsapp messenger ad ads content creator vlog blog followers likes views
+
+# nouns: everyday
+friend friends family brother sister mom dad mother father son daughter baby kids
+boy girl man woman men women guy guys bro sir madam miss teacher student doctor
+driver boss staff customer manager team player captain fan fans public
+school college university class exam result test marks homework project office
+job salary work meeting interview company business shop market mall store price
+quality service product delivery order package item money cash bank card loan
+bus car bike taxi road traffic ticket flight airport hotel room restaurant menu
+food pizza burger momo tea coffee cake party birthday wedding festival holiday
+game match goal score cup league tournament news government election minister
+vote police hospital medicine health problem solution idea plan reason question
+answer experience life world country city town home house place area side part
+thing things way week month morning evening night weekend today tomorrow yesterday
+minute hour moment number name word story point case fact example kind type rest
+
+# greetings / chat
+hello hi hey bye goodbye yes yeah yep nope yay wow omg lol haha hahaha lmao btw
+u ur dear congrats congratulations cheers welcome sorry thanks thankyou pls plz
