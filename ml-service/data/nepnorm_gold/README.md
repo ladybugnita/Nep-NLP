@@ -48,3 +48,25 @@ python scripts/eval_preeti.py
 ```bash
 python scripts/eval_transliteration.py     # compares rule / +lexicon / +dictionary / full / pipeline
 ```
+
+## Spelling gold set (real misspellings)
+
+| File | What | Status |
+|------|------|--------|
+| `spell_gold.csv` | naturally occurring misspelled word ↔ correct word (+ sentence) | **TODO(human)** — empty |
+
+Why real errors: the corrector's confusion model (`nepnorm/data/confusions.tsv`) was written
+by hand, so testing it on errors *generated from that same model* would be circular.
+
+**Dictation method (no copying):**
+1. One person reads the Devanagari prompts in `translit_prompts.txt` / `preeti_prompts.txt`
+   aloud; 3–5 volunteers type them **in Devanagari** (phone or computer keyboard), at
+   normal speed, without checking.
+2. Compare each typed sentence with the prompt. For every word that differs, add a row:
+   `misspelled` = what they typed, `correct` = the prompt word, `sentence` = their typed
+   sentence, `typed_by` = V1…, `source` = `dictation-for-nepnlp`.
+3. Also note correctly typed words: the script measures false alarms on the prompts too.
+
+```bash
+python scripts/eval_spell.py
+```

@@ -25,7 +25,7 @@ def tags(text: str) -> list[tuple[str, Script]]:
 
 
 def test_tokens_tile_the_input_exactly():
-    s = "मलाई yo phone  मन पर्‍यो!! 😀 2024, k xa?"
+    s = "मलाई yo phone  मन पर्\u200dयो!! 😀 2024, k xa?"
     det = detect_scripts(s)
     assert det.text() == s
     assert all(s[t.start : t.end] == t.text for t in det.tokens)

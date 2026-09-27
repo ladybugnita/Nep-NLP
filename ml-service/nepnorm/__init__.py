@@ -14,6 +14,7 @@ from .pipeline import (
     DetectStep,
     LegacyStep,
     Pipeline,
+    SpellStep,
     Step,
     TransliterateStep,
     UnicodeStep,
@@ -22,6 +23,7 @@ from .pipeline import (
 )
 from .romanize import romanize
 from .transliterate import RuleTransliterator, SmartTransliterator, Transliterator
+from .spell import SpellCorrector, SpellPolicy
 from .structs import Detection, NormalizationResult, Script, StepTrace, Token
 from .unicode import unicode_normalize
 
@@ -34,6 +36,9 @@ __all__ = [
     "UnicodeStep",
     "LegacyStep",
     "TransliterateStep",
+    "SpellStep",
+    "SpellCorrector",
+    "SpellPolicy",
     "Transliterator",
     "RuleTransliterator",
     "SmartTransliterator",

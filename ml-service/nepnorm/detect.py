@@ -33,7 +33,7 @@ from ._data import PKG_DATA, read_lexicon, trigrams
 from .structs import Detection, Script, Token
 
 _TOKEN_RE = re.compile(
-    r"(?P<dev>[ऀ-ॣॱ-ॿ‌‍]+)"
+    r"(?P<dev>[ऀ-ॣॱ-ॿ\u200c\u200d]+)"
     r"|(?P<lat>[A-Za-z]+(?:['’][A-Za-z]+)*)"
     r"|(?P<num>[0-9०-९]+(?:[.,:][0-9०-९]+)*)"
     r"|(?P<ws>\s+)"

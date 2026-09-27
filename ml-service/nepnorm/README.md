@@ -7,17 +7,21 @@ step it took**.
 
 Standalone: standard library only. Lives in `ml-service/` alongside the app, which imports it.
 
+```bash
+pip install ./ml-service        # installs the nepnorm package + `nepnorm` CLI (not the app)
+```
+
 ## Status
 
-Pipeline order: `unicode` → `legacy` → `detect` → `transliterate` (→ `spell`, Step 4).
+Pipeline order: `unicode` → `legacy` → `detect` → `transliterate` → `spell`.
 
 | Step | Module | Status |
 |------|--------|--------|
-| `unicode` — NFC, zero-width removal, `\|` → `।` | `unicode.py` | ✅ |
+| `unicode` — NFC, zero-width removal, `\|` → `।`, ा+े → ो | `unicode.py` | ✅ |
 | `detect` — token script: Devanagari / Romanized Nepali / English / other | `detect.py` | ✅ (not yet evaluated on gold data) |
 | `legacy` — Preeti detection + conversion → Unicode | `legacy.py` | ✅ key map **not yet verified** against the font or human-typed text |
 | `transliterate` — Romanized → Devanagari, code-mix aware (lexicon → dictionary search → suffix split → rules) | `transliterate.py`, `translit_rules.py` | ✅ (not yet evaluated on gold data) |
-| `spell` — akshara-aware correction | — | Step 4 |
+| `spell` — akshara-aware correction, configurable confusion model (`data/confusions.tsv`); auto-fixes only a single cheap, unambiguous confusion, otherwise flags with suggestions | `spell.py`, `akshara.py` | ✅ (not yet evaluated on real misspellings) |
 
 Also: `metrics.py` (CER, exact match, word accuracy for gold sets); `romanize.py` (Devanagari → chat-style Latin, with seeded spelling variants), used to
 train the detector and, later, to generate Romanization perturbations.
@@ -37,6 +41,10 @@ r.to_dict()                     # full per-step trace (JSON-serializable)
 
 normalize("…", disable=["unicode"])   # ablation: skip a step
 normalize("…", disable=["detect"])    # ablation: transliterate every Latin word
+normalize("मेरो देस सुन्दर छ").text        # 'मेरो देश सुन्दर छ' (स→श, cost 0.4)
+
+from nepnorm import SpellCorrector
+SpellCorrector().suggest("सिक्षा")[0]   # Suggestion(text='शिक्षा', cost=0.4, ops=('स→श (sibilants)',))
 ```
 
 ```bash
@@ -66,11 +74,16 @@ python -m nepnorm.lm_build
 
 ## Measured (2026-09-27, local Windows laptop, Python 3.14, full default pipeline)
 
-- import + first call: ~275 ms (wordlist, detector model, dictionary prefix index)
+- import + first call: ~160–280 ms (wordlist, detector model, dictionary prefix index)
 - memory for wordlist + prefix index: ~5.5 MB
-- `normalize()` per short sentence (n = 1,000 each): code-mixed Romanized p50 0.49 /
-  p95 1.04 ms; Romanized with attached postpositions p50 0.65 / p95 1.15 ms;
-  Preeti p50 0.14 / p95 0.24 ms; Devanagari p50 0.12 / p95 0.19 ms
+- `normalize()` per short sentence (n = 500 each, per-word caches warm): code-mixed
+  Romanized p50 0.40 / p95 0.69 ms; Devanagari with typos p50 0.13 / p95 0.20 ms;
+  clean Devanagari p50 0.08 / p95 0.13 ms; Preeti p50 0.13 / p95 0.20 ms
+- uncached spelling suggestion for one unknown word: 0.4–3 ms when a cheap fix exists,
+  up to ~31 ms when the two-edit search runs
+- spell false alarms on correct text: 8.0 % of 312 words in the self-written prompt
+  sentences are *flagged* as unknown (mostly verb inflections); **0 of 70 sentences were
+  changed** by auto-fix. Author-written text, so indicative only.
 
 ## Known limitations
 
@@ -81,6 +94,9 @@ python -m nepnorm.lm_build
   Alt-code (`EXTENDED`) keys are lower-confidence. Other legacy fonts (Kantipur,
   Sagarmatha) are not supported.
 - Legacy detection is per line; a single short Preeti word on its own line may be missed.
+- Spelling: the wordlist (web corpus) contains non-standard spellings (पुर्व, दुध, हरु),
+  which are accepted as known. Verb inflections missing from the list get flagged (not
+  changed). Confusion costs are hand-set.
 - Transliteration: genuinely ambiguous words (`pani` = पनि "also" / पानी "water") get
   the more common reading — no sentence context yet. The dictionary contains some
   non-standard spellings (बिद्यालय, दुध), which can win over the standard form.

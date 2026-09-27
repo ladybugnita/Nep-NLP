@@ -38,7 +38,7 @@ def test_marks_conjuncts_digits_punct():
 
 
 def test_zero_width_inside_word_ignored():
-    assert romanize("गर्‍यो") == "garyo"
+    assert romanize("गर्\u200dयो") == "garyo"
 
 
 def test_non_devanagari_passthrough():

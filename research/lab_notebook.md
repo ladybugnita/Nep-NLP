@@ -82,3 +82,25 @@ Template:
   sentences) → volunteers type them as on their phones → `translit_gold.csv` →
   `python scripts/eval_transliteration.py` (5-system ablation).
 - Tests: `pytest` → 79 passed. Latency: see nepnorm/README.md.
+
+## 2026-09-27 — Step 4: akshara-aware spelling correction + packaging
+- Commit: see git log (branch `feature/nepnorm`)
+- Built `nepnorm/akshara.py` (segmentation; round-trips on 5,000 wordlist words) and
+  `nepnorm/spell.py`: weighted edits ≤ 2 — confusions from `data/confusions.tsv`
+  (hand-set costs: इ/ई, उ/ऊ, श/ष/स, ब/व, ँ/ं, ण/न, ृ/्रि, …) + akshara ops (vowel sign,
+  nasal add/remove/move, halant join/split, final halant, delete, swap, consonant sub);
+  known = wordlist or stem + postposition/auxiliary. `SpellStep` auto-fixes only when
+  best cost ≤ 0.45 and margin ≥ 0.2; else flags with suggestions.
+- Unicode step now also folds ा+े → ो, ा+ै → ौ (visually identical sequences).
+- Finding: the wordlist contains non-standard spellings (पुर्व, दुध, हरु) → accepted
+  as known; not flagged. Documented, not "fixed" by guessing.
+- Tuning probe (18 errors I chose — biased): 16/18 top-1 after tuning.
+- Measured on self-written correct prompt text: 8.0 % of 312 words flagged unknown;
+  0/70 sentences changed by auto-fix (indicative only — author-written text).
+- Bug found + fixed: ZWJ split words so a fragment got "corrected"; spell now keeps
+  ZWJ/ZWNJ inside words. Added a source-hygiene test: no literal invisible chars in code.
+- Packaging: `ml-service/pyproject.toml` (nepnorm only); wheel built and installed into a
+  clean venv; `nepnorm` CLI and bundled data work.
+- Human data plan: dictation method → `data/nepnorm_gold/spell_gold.csv` →
+  `python scripts/eval_spell.py`.
+- Tests: `pytest` → 95 passed.

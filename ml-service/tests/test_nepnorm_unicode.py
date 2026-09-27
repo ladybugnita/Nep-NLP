@@ -23,7 +23,7 @@ def test_nfc_makes_equivalent_forms_identical():
 
 
 def test_zero_width_removed_and_counted():
-    dirty = "नम‍स्ते​"
+    dirty = "नम\u200dस्ते\u200b"
     out, details = nu.unicode_normalize(dirty)
     assert out == "नमस्ते"
     assert details["zero_width_removed"] == 2
@@ -46,7 +46,15 @@ def test_clean_text_unchanged():
     s = "नेपाल सुन्दर देश हो।"
     out, details = nu.unicode_normalize(s)
     assert out == s
-    assert details == {"nfc_changed": False, "zero_width_removed": 0, "danda_fixed": 0}
+    assert details == {"nfc_changed": False, "zero_width_removed": 0, "danda_fixed": 0,
+                       "vowel_sequences_fixed": 0}
+
+
+def test_split_vowel_signs_become_one():
+    # ा + े renders exactly like ो but is a different code-point sequence.
+    out, details = nu.unicode_normalize("गर्नुभयाे")
+    assert out == "गर्नुभयो" and details["vowel_sequences_fixed"] == 1
+    assert nu.fix_vowel_sign_sequences("काै") == "कौ"
 
 
 def test_app_preprocessing_reuses_nepnorm():
