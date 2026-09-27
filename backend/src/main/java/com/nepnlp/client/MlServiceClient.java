@@ -1,6 +1,10 @@
 package com.nepnlp.client;
 
+import com.nepnlp.dto.AnalyzeRequest;
+import com.nepnlp.dto.AnalyzeResponse;
 import com.nepnlp.dto.ClassificationResponse;
+import com.nepnlp.dto.NormalizeRequest;
+import com.nepnlp.dto.NormalizeResponse;
 import com.nepnlp.dto.SentimentExplainResponse;
 import com.nepnlp.dto.SpellCheckResponse;
 import com.nepnlp.dto.TextRequest;
@@ -55,6 +59,20 @@ public class MlServiceClient {
         return client.post().uri("/transliterate")
                 .body(new TextRequest(text))
                 .retrieve().body(TransliterationResponse.class);
+    }
+
+    /** Full nepnorm trace (original -> steps -> normalized, with script detection). */
+    public NormalizeResponse normalize(NormalizeRequest req) {
+        return client.post().uri("/normalize")
+                .body(req)
+                .retrieve().body(NormalizeResponse.class);
+    }
+
+    /** Normalize -> classify -> explain, plus the raw-input prediction for comparison. */
+    public AnalyzeResponse analyze(AnalyzeRequest req) {
+        return client.post().uri("/analyze")
+                .body(req)
+                .retrieve().body(AnalyzeResponse.class);
     }
 
     @SuppressWarnings("unchecked")

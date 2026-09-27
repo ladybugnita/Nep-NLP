@@ -8,15 +8,21 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import config, registry
+import nepnorm
+
+from . import analysis, config, registry
 from .models.sentiment import highlight_polarity_words
-from .transliterate import transliterate as romanize_to_devanagari
+from .models.spellcheck import check_text_nepnorm
 from .schemas import (
+    AnalyzeRequest,
+    AnalyzeResponse,
     ClassificationResponse,
     InfoResponse,
+    NormalizeRequest,
+    NormalizeResponse,
     SpellCheckResponse,
     TextRequest,
     ToolStatus,
@@ -28,7 +34,8 @@ from .schemas import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    registry.warmup()  
+    registry.warmup()
+    nepnorm.normalize("warm up nepnorm: yo ramro cha, देस")  # load wordlist/indexes now
     yield
 
 
@@ -56,6 +63,10 @@ def info() -> InfoResponse:
     return InfoResponse(
         service=config.APP_TITLE,
         version=config.APP_VERSION,
+        nepnorm_version=nepnorm.__version__,
+        pipeline=nepnorm.default_pipeline().step_names,
+        uncertain_threshold=config.UNCERTAIN_THRESHOLD,
+        uncertain_margin=config.UNCERTAIN_MARGIN,
         tools=[
             ToolStatus(name="news", tier=news.tier, ready=news.ready, labels=news.labels),
             ToolStatus(name="sentiment", tier=sent.tier, ready=sent.ready, labels=sent.labels),
@@ -89,7 +100,8 @@ def analyze_sentiment_explain(req: TextRequest) -> dict:
 
 @app.post("/spellcheck", response_model=SpellCheckResponse)
 def spellcheck(req: TextRequest) -> SpellCheckResponse:
-    return registry.get_spellchecker().check_text(req.text)
+    """Akshara-aware spell-check (nepnorm), edit-distance checker as fallback."""
+    return check_text_nepnorm(req.text, fallback=registry.get_spellchecker())
 
 
 @app.post("/translate", response_model=TranslationResponse)
@@ -99,5 +111,25 @@ def translate(req: TranslationRequest) -> TranslationResponse:
 
 @app.post("/transliterate", response_model=TransliterationResponse)
 def transliterate_ep(req: TextRequest) -> TransliterationResponse:
-    """Romanized Nepali -> Devanagari (e.g. 'timro naam' -> 'तिम्रो नाम')."""
-    return TransliterationResponse(input=req.text, output=romanize_to_devanagari(req.text))
+    """Romanized Nepali -> Devanagari, code-mix aware ('yo movie ramro cha' -> 'यो movie राम्रो छ')."""
+    return TransliterationResponse(**analysis.transliterate(req.text))
+
+
+@app.post("/normalize", response_model=NormalizeResponse)
+def normalize_ep(req: NormalizeRequest) -> NormalizeResponse:
+    """Run the nepnorm pipeline and return every step (for the 'how it works' view)."""
+    _check_steps(req.disable)
+    return analysis.normalize(req.text, req.disable)
+
+
+@app.post("/analyze", response_model=AnalyzeResponse)
+def analyze_ep(req: AnalyzeRequest) -> AnalyzeResponse:
+    """Normalize -> classify -> explain, plus the same model on the raw input for comparison."""
+    _check_steps(req.disable)
+    return analysis.analyze(req)
+
+
+def _check_steps(disable: list[str]) -> None:
+    unknown = set(disable) - set(nepnorm.default_pipeline().step_names)
+    if unknown:
+        raise HTTPException(status_code=422, detail=f"unknown pipeline step(s): {sorted(unknown)}")

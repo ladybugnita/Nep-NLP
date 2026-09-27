@@ -81,4 +81,34 @@ class SpellChecker:
         return SpellCheckResponse(
             tokens=checks,
             num_errors=sum(1 for c in checks if not c.is_correct),
+            engine="edit-distance",
         )
+
+
+def check_text_nepnorm(text: str, fallback: SpellChecker | None = None) -> SpellCheckResponse:
+    """Spell-check with nepnorm's akshara-aware corrector (same response shape as before).
+
+    Known = wordlist or stem + postposition/auxiliary, so fewer valid inflected words are
+    flagged than with the plain wordlist lookup. When nepnorm finds no suggestion for an
+    unknown word, the classic edit-distance checker is asked as a fallback.
+    """
+    from nepnorm.spell import default_corrector
+
+    sc = default_corrector()
+    checks = []
+    for tok in tokenize(clean(text)):
+        if not _is_devanagari(tok):
+            checks.append(TokenCheck(token=tok, is_correct=True, source="not-devanagari"))
+        elif sc.is_known(tok):
+            checks.append(TokenCheck(token=tok, is_correct=True))
+        else:
+            sugg = sc.suggest(tok)
+            if sugg:
+                checks.append(TokenCheck(
+                    token=tok, is_correct=False, suggestions=[s.text for s in sugg],
+                    details=[s.to_dict() for s in sugg]))
+            else:
+                old = fallback.suggest(tok) if fallback and fallback.ready else []
+                checks.append(TokenCheck(token=tok, is_correct=False, suggestions=old,
+                                         source="edit-distance"))
+    return SpellCheckResponse(tokens=checks, num_errors=sum(not c.is_correct for c in checks))

@@ -16,7 +16,7 @@ from .detect import _TOKEN_RE, ScriptDetector, default_detector
 from .legacy import convert_legacy
 from .spell import SpellCorrector, SpellPolicy, check_words
 from .structs import NormalizationResult, Script, StepTrace
-from .transliterate import Transliterator, default_transliterator
+from .transliterate import Transliterator, contextual_override, default_transliterator
 from .unicode import unicode_normalize
 
 
@@ -88,13 +88,23 @@ class TransliterateStep:
 
         explain = getattr(t, "explain", None)
         out, changes = [], []
+        prev_word: str | None = None
         for tok, convert in targets:
-            if not convert:
+            is_word = tok[:1].isalpha()
+            if convert:
+                ctx_dev = contextual_override(prev_word, tok) if explain else None
+                if ctx_dev:
+                    dev, source = ctx_dev, "context"
+                else:
+                    dev, source = explain(tok) if explain else (t.transliterate_word(tok), t.name)
+                out.append(dev)
+                changes.append({"from": tok, "to": dev, "source": source})
+            else:
                 out.append(tok)
-                continue
-            dev, source = explain(tok) if explain else (t.transliterate_word(tok), t.name)
-            out.append(dev)
-            changes.append({"from": tok, "to": dev, "source": source})
+            if is_word:
+                prev_word = tok
+            elif not tok.isspace():
+                prev_word = None      # punctuation breaks the context
         return "".join(out), {
             "mode": mode,
             "transliterator": t.name,

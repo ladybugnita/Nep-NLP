@@ -116,6 +116,14 @@ def test_custom_transliterator_plugs_in():
     assert r.steps[-1].details["changes"] == [{"from": "timro", "to": "TIMRO", "source": "upper"}]
 
 
+def test_context_rule_for_ma():
+    # After a noun "ma" is the postposition मा; sentence-initially or after "ra" it is म ("I").
+    assert normalize("sansad ma pesh garyo").text.startswith("संसद मा")
+    assert normalize("ma ghar janchu, ra ma khusi chu").text == "म घर जान्छु, र म खुसी छु"
+    tr = next(s for s in normalize("ghar ma").steps if s.name == "transliterate")
+    assert {"from": "ma", "to": "मा", "source": "context"} in tr.details["changes"]
+
+
 def test_plain_text_helper():
     assert transliterate("timro naam k ho?") == "तिम्रो नाम के हो?"
 

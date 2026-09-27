@@ -3,8 +3,12 @@ package com.nepnlp.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nepnlp.client.MlServiceClient;
 import com.nepnlp.dto.AnalysisResponse;
+import com.nepnlp.dto.AnalyzeRequest;
+import com.nepnlp.dto.AnalyzeResponse;
 import com.nepnlp.dto.ClassificationResponse;
 import com.nepnlp.dto.FeedbackRequest;
+import com.nepnlp.dto.NormalizeRequest;
+import com.nepnlp.dto.NormalizeResponse;
 import com.nepnlp.dto.SentimentExplainResponse;
 import com.nepnlp.dto.SpellCheckResponse;
 import com.nepnlp.dto.TranslationRequest;
@@ -61,6 +65,19 @@ public class NlpService {
 
     public TransliterationResponse transliterate(String text) {
         return ml.transliterate(text);  // stateless helper; nothing to persist
+    }
+
+    /** Stateless: the trace is recomputed on demand, nothing to persist. */
+    public NormalizeResponse normalize(NormalizeRequest req) {
+        return ml.normalize(req);
+    }
+
+    /** Stored as tool "analyze:&lt;task&gt;" so feedback can be attached like other tools. */
+    public AnalyzeResponse analyze(AnalyzeRequest req) {
+        AnalyzeResponse res = ml.analyze(req);
+        String tier = res.prediction() != null ? res.prediction().model() : null;
+        String id = save("analyze:" + res.task(), req.text(), res, tier);
+        return res.withRecordId(id);
     }
 
     public Map<String, Object> mlInfo() {

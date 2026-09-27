@@ -69,6 +69,11 @@ class BaselineTextClassifier:
         )
         return scores[0].label, scores
 
+    def predict_proba_batch(self, texts: list[str]) -> list[dict[str, float]]:
+        """Class probabilities for many texts in one call (used by occlusion explanations)."""
+        probs = self.pipeline.predict_proba(texts)
+        return [{l: float(p) for l, p in zip(self.labels, row)} for row in probs]
+
     def save(self, path: Path) -> None:
         import joblib
 
@@ -117,6 +122,10 @@ class TransformerTextClassifier:
             reverse=True,
         )
         return scores[0].label, scores
+
+    def predict_proba_batch(self, texts: list[str]) -> list[dict[str, float]]:
+        raw = self._pipe([clean(t) for t in texts])
+        return [{r["label"]: float(r["score"]) for r in row} for row in raw]
 
 
 # ------------------------------------------------------------------- orchestrator
@@ -170,6 +179,9 @@ class TextClassificationModel:
     @property
     def ready(self) -> bool:
         return self._impl is not None
+
+    def predict_proba_batch(self, texts: list[str]) -> list[dict[str, float]]:
+        return self._impl.predict_proba_batch(texts)
 
     def predict(self, text: str) -> ClassificationResponse:
         label, scores = self._impl.predict(text)

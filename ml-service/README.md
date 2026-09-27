@@ -12,8 +12,27 @@ Java backend (and usable directly from notebooks or `curl`).
 | POST | `/news/classify` | `{text}` → topic label + scores |
 | POST | `/sentiment` | `{text}` → polarity label + scores |
 | POST | `/sentiment/explain` | as above **+** polarity words found |
-| POST | `/spellcheck` | `{text}` → per-token correctness + suggestions |
+| POST | `/spellcheck` | `{text}` → per-token correctness + suggestions (nepnorm akshara-aware engine; `details` gives cost + edit explanation) |
 | POST | `/translate` | `{text, source, target}` → translation (opt-in) |
+| POST | `/transliterate` | `{text}` → Romanized → Devanagari, code-mix aware (English kept) |
+| POST | `/normalize` | `{text, disable?}` → full [nepnorm](nepnorm/README.md) trace: every step's input/output/details + token scripts |
+| POST | `/analyze` | `{text, task: sentiment\|news, normalize?, explain?, disable?}` → trace + prediction with `uncertain` state + same model on the raw input + occlusion explanation words + timings |
+
+### `/analyze` in one picture
+
+```
+original ─► unicode ─► legacy (Preeti) ─► detect ─► transliterate ─► spell ─► model_input ─► prediction
+    └──────────────────────────── same model on the raw text ──────────────► without_normalization
+```
+
+- `prediction.uncertain` is true when confidence < `NEPNLP_UNCERTAIN_THRESHOLD` (0.5) or the
+  top-2 margin < `NEPNLP_UNCERTAIN_MARGIN` (0.1). These are a-priori defaults, and
+  `calibrated: false` is returned until the scores are checked for calibration (ECE).
+- `explanation` = occlusion: remove each word, measure the drop in the predicted class's
+  probability. Model-agnostic; it shows what *this model* relies on — which is how the
+  spurious "एकदम ⇒ negative" cue in the template sentiment data was found.
+
+Performance: see [`../docs/PERFORMANCE.md`](../docs/PERFORMANCE.md) (`python scripts/measure_perf.py`).
 
 Interactive docs (Swagger UI) at <http://localhost:8000/docs> when running.
 

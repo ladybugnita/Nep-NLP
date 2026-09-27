@@ -209,6 +209,21 @@ class SmartTransliterator:
         return min(found, key=lambda s: (s.dev, -freq[s.out])).out
 
 
+# Words whose reading depends on the previous word. A standalone "ma" right after another
+# word is almost always the postposition मा ("sansad ma" = संसदमा), not the pronoun म
+# ("I") — unless that previous word is a conjunction/particle ("ra ma" = र म).
+_MA_PRONOUN_AFTER = {"ra", "ani", "tara", "ki", "ta", "ni", "pani", "ra,", "hoina", "haina"}
+CONTEXT_RULES = {"ma": "मा", "maa": "मा"}
+
+
+def contextual_override(prev_word: str | None, word: str) -> str | None:
+    """Devanagari for ``word`` given the previous word, or None if context does not decide."""
+    w = word.lower()
+    if w in CONTEXT_RULES and prev_word and prev_word.lower() not in _MA_PRONOUN_AFTER:
+        return CONTEXT_RULES[w]
+    return None
+
+
 @lru_cache(maxsize=1)
 def default_transliterator() -> SmartTransliterator:
     return SmartTransliterator()
