@@ -86,6 +86,20 @@ def test_pipeline_legacy_can_be_disabled():
     assert r.text == "d]/f] b]z g]kfn xf] ."
 
 
+def test_encoder_round_trips_every_wordlist_word():
+    # Internal consistency of encoder <-> decoder (NOT agreement with the real font).
+    from nepnorm._data import nepali_wordfreq
+    from nepnorm.legacy import unicode_to_preeti
+    bad = [w for w in nepali_wordfreq() if preeti_to_unicode(unicode_to_preeti(w)) != w]
+    assert bad == []
+    # ...and the encoding must contain no Devanagari left over (a pass-through would still
+    # "round-trip" while producing text no Preeti detector would accept — a real bug we had)
+    leftover = {c for w in nepali_wordfreq() for c in unicode_to_preeti(w) if "ऀ" <= c <= "ॿ"}
+    assert leftover <= {"ॉ"}, leftover   # ॉ (English loans) has no Preeti key we know of
+    assert unicode_to_preeti("प्रदेश") == "k|b]z"          # typist style: letter + ्र key
+    assert unicode_to_preeti("कीर्ति") == "sLlt{"          # ि first, reph after syllable
+
+
 def test_metrics():
     assert edit_distance("नेपाल", "नेपाल") == 0
     assert edit_distance("kitten", "sitting") == 3

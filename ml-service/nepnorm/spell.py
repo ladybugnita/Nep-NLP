@@ -43,6 +43,9 @@ COST = {
     "matra": 1.0, "consonant": 1.0, "delete": 1.0, "transpose": 1.0,
 }
 CHEAP_ENOUGH = 0.45  # a level-1 fix this cheap ends the search (no second edit tried)
+MIN_COSTLY = min(COST[k] for k in ("matra_add_drop", "matra", "consonant", "delete", "transpose"))
+# Edits that only switch between accepted orthographic variants — never auto-applied.
+VARIANT_ONLY_OPS = {"add final ्", "remove final ्"}
 MAX_COST = 1.5
 
 # Postpositions / plural that attach to a stem (longest first).
@@ -174,7 +177,9 @@ class SpellCorrector:
             if k + 1 < n:
                 yield aks[:k] + [aks[k + 1], a] + aks[k + 2:], COST["transpose"], f"swap {a.text}{aks[k + 1].text}"
 
-    def _level(self, word: str, cost0: float, ops0: tuple, cheap_only: bool, out: dict) -> None:
+    def _level(self, word: str, cost0: float, ops0: tuple, cheap_only: bool, out: dict,
+               limit: float | None = None) -> None:
+        limit = self.max_cost if limit is None else limit
         aks = segment(word)
         gens = [((w, c, o) for w, c, o in self._confusion_edits(word)),
                 ((join(x), c, o) for x, c, o in self._cheap_akshara_edits(aks))]
@@ -183,29 +188,38 @@ class SpellCorrector:
         for gen in gens:
             for cand, c, op in gen:
                 total = cost0 + c
-                if cand != word and total <= self.max_cost:
+                if cand != word and total <= limit:
                     if cand not in out or total < out[cand][0]:
                         out[cand] = (total, ops0 + (op,))
 
     # ------------------------------------------------------------------ API
-    def suggest(self, word: str, k: int = 5) -> list[Suggestion]:
-        """Ranked corrections for an unknown word ([] if the word is known)."""
+    def suggest(self, word: str, k: int = 5, max_cost: float | None = None) -> list[Suggestion]:
+        """Ranked corrections for an unknown word ([] if the word is known).
+
+        ``max_cost`` bounds the search. Below the cost of the cheapest expensive edit
+        (vowel-sign change, consonant substitution, deletion, swap: all >= 0.7) only cheap
+        edits can contribute, so the bounded search returns exactly the candidates of the
+        full search up to that cost (property-tested) — much faster on long texts.
+        """
         if self.is_known(word):
             return []
-        if word not in self._cache:
+        key = (word, max_cost)
+        if key not in self._cache:
             if len(self._cache) > 50_000:
                 self._cache.clear()
-            self._cache[word] = self._rank(word)
-        return self._cache[word][:k]
+            self._cache[key] = self._rank(word, max_cost)
+        return self._cache[key][:k]
 
-    def _rank(self, word: str) -> list[Suggestion]:
+    def _rank(self, word: str, max_cost: float | None = None) -> list[Suggestion]:
+        limit = self.max_cost if max_cost is None else max_cost
+        cheap_only = limit < MIN_COSTLY
         level1: dict[str, tuple[float, tuple]] = {}
-        self._level(word, 0.0, (), False, level1)
+        self._level(word, 0.0, (), cheap_only, level1, limit)
         cands = dict(level1)
         if not any(c <= CHEAP_ENOUGH and self.is_known(w) for w, (c, _) in level1.items()):
             for w, (c, ops) in level1.items():
-                if c < self.max_cost:
-                    self._level(w, c, ops, True, cands)
+                if c < limit:
+                    self._level(w, c, ops, True, cands, limit)
         known = [Suggestion(w, c, ops) for w, (c, ops) in cands.items() if self.is_known(w)]
         known.sort(key=lambda s: (round(s.cost, 2), -self.frequency(s.text), s.text))
         return known[:10]
@@ -238,9 +252,14 @@ def check_words(text: str, corrector: SpellCorrector | None = None,
         word = _ZW_RE.sub("", raw)
         if len(segment(word)) < pol.min_aksharas or sc.is_known(word):
             return raw
-        sugg = sc.suggest(word)
+        # Only candidates up to auto_max_cost + min_margin can affect the decision; search at
+        # least up to just below the cheapest expensive edit (still exact, see suggest()).
+        needed = pol.auto_max_cost + pol.min_margin
+        bound = max(needed, MIN_COSTLY - 0.05) if needed < MIN_COSTLY else None
+        sugg = sc.suggest(word, max_cost=bound)
         auto = bool(sugg) and sugg[0].cost <= pol.auto_max_cost and (
-            len(sugg) == 1 or sugg[1].cost - sugg[0].cost >= pol.min_margin)
+            len(sugg) == 1 or sugg[1].cost - sugg[0].cost >= pol.min_margin) and not (
+            set(sugg[0].ops) <= VARIANT_ONLY_OPS)
         flagged.append({"word": word, "start": m.start(), "corrected": auto,
                         "suggestions": [s.to_dict() for s in sugg]})
         return sugg[0].text if auto else raw

@@ -15,6 +15,8 @@ INVISIBLE = {0x200B, 0x200C, 0x200D, 0xFEFF, 0x00AD}
 
 def test_no_literal_invisible_characters():
     files = [*ROOT.glob("nepnorm/*.py"), *ROOT.glob("tests/test_nepnorm_*.py"),
+             *ROOT.glob("tests/test_datatools*.py"), *ROOT.glob("datatools/*.py"),
+             *ROOT.glob("eval/*.py"), *ROOT.glob("tests/test_eval*.py"),
              *ROOT.glob("scripts/*.py"), Path(__file__)]
     offenders = []
     for p in files:

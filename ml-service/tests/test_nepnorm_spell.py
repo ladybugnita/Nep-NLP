@@ -112,6 +112,37 @@ def test_pipeline_spell_step_and_ablation():
     assert Pipeline([SpellStep()]).run("सिक्षा").text == "शिक्षा"
 
 
+def test_bounded_search_equals_full_search_up_to_the_bound():
+    # Property: everything the bounded search returns, the full search returns with the
+    # same cost, and nothing cheaper than the bound is missed.
+    import random
+    from nepnorm.spell import SpellCorrector, load_confusions
+    sc = SpellCorrector()
+    pairs = list(load_confusions())
+    rng = random.Random(0)
+    words = [w for w in list(nepali_wordfreq())[:3000] if len(w) > 3]
+    checked = 0
+    for w in rng.sample(words, 300):
+        opts = [(a, b, w.find(a)) for a, b in pairs if a in w]
+        if not opts:
+            continue
+        a, b, i = rng.choice(opts)
+        bad = w[:i] + b + w[i + len(a):]
+        if sc.is_known(bad):
+            continue
+        bound = 0.65
+        full = [(s.text, round(s.cost, 6)) for s in SpellCorrector().suggest(bad, k=10) if s.cost <= bound]
+        fast = [(s.text, round(s.cost, 6)) for s in SpellCorrector().suggest(bad, k=10, max_cost=bound)]
+        assert fast == full[: len(fast)] and len(fast) >= min(len(full), 10), bad
+        checked += 1
+    assert checked > 100
+
+
+def test_final_halant_variants_are_not_auto_fixed():
+    out, d = check_words("संसद्")
+    assert out == "संसद्" or d["unknown"] == 0      # flagged at most, never changed
+
+
 def test_romanized_input_end_to_end():
     # transliterate -> spell: the full normalizer on chat input.
     assert normalize("mero desh ramro cha").text == "मेरो देश राम्रो छ"
