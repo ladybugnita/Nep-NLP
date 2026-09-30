@@ -66,7 +66,7 @@ CORE: dict[str, str] = {
 EXTENDED: dict[str, str] = {
     "¿": "रू", "å": "द्व", "ç": "ॐ", "Ø": "्य", "ø": "य्", "§": "ट्ट", "Í": "ङ्क",
     "˜": "ऽ", "÷": "/", "Ö": "=", "Ü": "%", "Æ": "”", "æ": "“", "Ú": "’", "…": "‘",
-    "Ù": ";", "Û": "!",
+    "Ù": ";", "Û": "!", "ª": "ङ",
 }
 
 KEYMAP: dict[str, str] = {**CORE, **EXTENDED, **SEQUENCES}
@@ -153,4 +153,83 @@ def convert_legacy(text: str) -> tuple[str, dict]:
     return "\n".join(out), {"font": "preeti", "lines_converted": converted, "line_scores": scores}
 
 
-__all__ = ["preeti_to_unicode", "score_line", "convert_legacy", "LegacyScore", "KEYMAP"]
+# ------------------------------------------------------------------------ encoder
+# Unicode -> Preeti, the inverse of the key map above. Used ONLY to generate legacy-font
+# test inputs for the evaluation harness. Because it is derived from the same key map,
+# "convert(encode(x)) == x" measures internal consistency, not agreement with the real font.
+
+_INDEP_TO_PREETI = {"अ": "c", "आ": "cf", "इ": "O", "ई": "O{", "उ": "p", "ऊ": "pm", "ऋ": "C",
+                    "ए": "P", "ऐ": "P]", "ओ": "cf]", "औ": "cf}"}
+_SIGN_TO_PREETI = {"ा": "f", "ी": "L", "ु": "'", "ू": '"', "ृ": "[", "े": "]", "ै": "}",
+                   "ो": "f]", "ौ": "f}", "्": "\\"}
+_MOD_TO_PREETI = {"ं": "+", "ँ": "F", "ः": "M"}
+_PUNCT_TO_PREETI = {"।": ".", "?": "<", "(": "-", ")": "_", ".": "=", ",": ","}
+_PUNCT_TO_PREETI.update({chr(0x0966 + i): k for k, v in CORE.items() for i in range(10)
+                         if v == chr(0x0966 + i)})
+# ASCII characters that are LETTER keys in Preeti (":" = स्, "/" = र, "2" = द्द …) are typed
+# with the font's own punctuation keys instead; digits become Devanagari digits.
+_PUNCT_TO_PREETI.update({":": "M", "/": "÷", ";": "Ù", "!": "Û", "%": "Ü", "=": "Ö",
+                         "-": "–", "'": "Ú", '"': "Æ", "‘": "…", "’": "Ú",
+                         "“": "æ", "”": "Æ"})
+_PUNCT_TO_PREETI.update({str(i): _PUNCT_TO_PREETI[chr(0x0966 + i)] for i in range(10)})
+
+# Devanagari cluster pieces -> Preeti keys (longest first): full letters, conjunct keys and
+# half forms; "X्" + "f" is used for full letters that only have a half-form key (ष, ण, क्ष).
+_REV: dict[str, str] = {}
+for _k, _v in {**CORE, **SEQUENCES}.items():
+    if _v and _v != _REPH and len(_v) >= 1 and not _v.startswith(("ा", "ि", "ी", "ु", "ू", "ृ", "े", "ै", "ो", "ौ", "ं", "ँ", "ः", "्")):
+        _REV.setdefault(_v, _k)
+for _v, _k in list(_REV.items()):
+    if _v.endswith("्") and _v[:-1] not in _REV:
+        _REV[_v[:-1]] = _k + "f"
+_REV["्र"] = "|"
+_REV.setdefault("ङ", "ª")   # Alt-code keys: lower confidence, see EXTENDED
+_REV.setdefault("ऽ", "˜")
+for _v, _k in list(_REV.items()):  # typists write प्र as "k|" (letter + ्र key), not "K/"
+    if len(_v) == 1 and "क" <= _v <= "ह":
+        _REV.setdefault(_v + "्र", _k + "|")
+_REV_KEYS = sorted(_REV, key=len, reverse=True)
+
+
+def _encode_cluster(cluster: str) -> str:
+    out, i = [], 0
+    while i < len(cluster):
+        for k in _REV_KEYS:
+            if cluster.startswith(k, i):
+                out.append(_REV[k])
+                i += len(k)
+                break
+        else:
+            ch = cluster[i]
+            out.append(_SIGN_TO_PREETI.get(ch, ch))
+            i += 1
+    return "".join(out)
+
+
+def unicode_to_preeti(text: str) -> str:
+    """Encode Unicode Devanagari in Preeti (visual order: ि first, reph after the syllable)."""
+    from .akshara import segment  # local import avoids a cycle at package import time
+
+    out = []
+    for a in segment(text):
+        if a.kind == "consonant":
+            base, reph = a.base, False
+            if base.startswith("र्") and len(base) > 2:
+                base, reph = base[2:], True
+            enc = _encode_cluster(base)
+            if a.vowel == "ि":
+                enc = "l" + enc
+            elif a.vowel:
+                enc += _SIGN_TO_PREETI.get(a.vowel, a.vowel)
+            if reph:
+                enc += "{"
+            out.append(enc + "".join(_MOD_TO_PREETI.get(m, m) for m in a.mods))
+        elif a.kind == "vowel":
+            out.append(_INDEP_TO_PREETI.get(a.base, a.base) + "".join(_MOD_TO_PREETI.get(m, m) for m in a.mods))
+        else:  # punctuation, digits, or a stray sign after an independent vowel
+            t = a.text
+            out.append(_PUNCT_TO_PREETI.get(t) or _SIGN_TO_PREETI.get(t) or _MOD_TO_PREETI.get(t) or _REV.get(t, t))
+    return "".join(out)
+
+
+__all__ = ["preeti_to_unicode", "unicode_to_preeti", "score_line", "convert_legacy", "LegacyScore", "KEYMAP"]
