@@ -51,7 +51,6 @@ services:
   # ---------------------------------------------------------- React frontend
   frontend:
     build: ./frontend
-    # nginx serves the static build and proxies /api -> backend (same origin, no CORS).
     container_name: nepnlp-frontend
     restart: unless-stopped
     ports:
