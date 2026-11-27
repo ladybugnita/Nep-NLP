@@ -81,7 +81,7 @@ Then open:
   **created and labelled for this project** (short example sentences, expanded with simple
   template variations). They are not copied from news sites or other external sources.
 
-## Acknowledgments & Credits
+## Acknowledgements & Credits
 
 ### Models
 - **Translation:** [NLLB-200 (distilled, 600M)](https://huggingface.co/facebook/nllb-200-distilled-600M)
