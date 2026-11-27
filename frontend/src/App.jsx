@@ -97,10 +97,7 @@ export default function App() {
         ) : (
           <div className="status"><span className="pill down">backend/ML not reachable</span></div>
         )}
-        <p className="fine">
-          Baselines run instantly; drop a Colab-trained transformer into the model store to
-          upgrade any tool. Built with React · Spring Boot · MongoDB · FastAPI + Hugging Face.
-        </p>
+        
       </footer>
     </div>
   )

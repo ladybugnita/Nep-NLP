@@ -47,7 +47,6 @@ export default function InputPanel({
       />
       <div className="input-meta">
         <span>{[...value].length} characters</span>
-        <span><span className="kbd">Ctrl</span>+<span className="kbd">Enter</span> to run</span>
       </div>
       {examples.length > 0 && (
         <div className="examples">
