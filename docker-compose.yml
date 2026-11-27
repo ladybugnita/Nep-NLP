@@ -24,6 +24,7 @@ services:
       - "8000:8000"
     environment:
       NEPNLP_MODELS_DIR: /app/models_store
+      NEPNLP_ENABLE_TRANSLATION: "1"
     volumes:
       - ./ml-service/models_store:/app/models_store
     healthcheck:

@@ -1,19 +1,3 @@
-"""Shared text-classification logic for the news and sentiment tools.
-
-Two tiers:
-
-* ``BaselineTextClassifier`` — TF-IDF + Logistic Regression (scikit-learn). Trains in
-  milliseconds on the bundled sample data, runs on CPU, needs no downloads. This is the
-  strong classical baseline every serious NLP project should report against.
-
-* ``TransformerTextClassifier`` — a fine-tuned Hugging Face model (e.g. xlm-roberta / muril)
-  loaded from disk if present. Heavy deps (torch/transformers) are imported lazily so the
-  service starts fast and the baseline works even if they aren't installed.
-
-``TextClassificationModel`` picks the transformer when a fine-tuned model exists in its
-model directory, otherwise falls back to the baseline — so the app is useful immediately and
-"upgrades" automatically when you drop in a trained model.
-"""
 
 from __future__ import annotations
 
@@ -32,16 +16,10 @@ class BaselineTextClassifier:
         self.labels: list[str] = []
 
     def fit(self, texts: list[str], labels: list[str]) -> "BaselineTextClassifier":
-        # Imported here so the module loads even before sklearn is installed.
         from sklearn.feature_extraction.text import TfidfVectorizer
         from sklearn.linear_model import LogisticRegression
         from sklearn.pipeline import FeatureUnion, Pipeline
 
-        # Two complementary views of the text, concatenated:
-        #  - WORD 1–2 grams on stopword-removed text  -> captures topical vocabulary
-        #  - CHAR_WB 2–5 grams on cleaned text         -> captures Nepali morphology
-        #    (suffixes/inflections), robust to spelling variation. Char n-grams give a
-        #    large accuracy boost for morphologically rich Devanagari.
         word_vec = TfidfVectorizer(
             preprocessor=preprocess_for_baseline, analyzer="word",
             ngram_range=(1, 2), min_df=1, sublinear_tf=True,
@@ -95,22 +73,21 @@ class TransformerTextClassifier:
         self.labels: list[str] = []
 
     def load(self) -> "TransformerTextClassifier":
-        from transformers import pipeline  # lazy, heavy
+        from transformers import pipeline  
 
         self._pipe = pipeline(
             "text-classification",
             model=str(self.model_dir),
             tokenizer=str(self.model_dir),
-            top_k=None,  # return all class scores
+            top_k=None,  
             truncation=True,
         )
-        # Recover label order from the model config.
         id2label = self._pipe.model.config.id2label
         self.labels = [id2label[i] for i in sorted(id2label)]
         return self
 
     def predict(self, text: str) -> tuple[str, list[LabelScore]]:
-        raw = self._pipe(clean(text))[0]  # list[{label, score}]
+        raw = self._pipe(clean(text))[0]  
         scores = sorted(
             (LabelScore(label=r["label"], score=float(r["score"])) for r in raw),
             key=lambda s: s.score,
@@ -150,14 +127,19 @@ class TextClassificationModel:
                 self._impl = TransformerTextClassifier(self.model_dir).load()
                 self.tier = "transformer"
                 return self
-            except Exception as exc:  # fall back gracefully
+            except Exception as exc:  
                 print(f"[{self.name}] transformer load failed ({exc}); using baseline")
 
-        # Baseline: load a saved pipeline if present, else train on sample data now.
         saved = self.model_dir / "baseline.joblib"
+        self._impl = None
         if saved.exists():
-            self._impl = BaselineTextClassifier.load(saved)
-        else:
+            try:
+                self._impl = BaselineTextClassifier.load(saved)
+                self._impl.predict("नेपाल")  
+            except Exception as exc:
+                print(f"[{self.name}] saved baseline unusable ({exc}); retraining")
+                self._impl = None
+        if self._impl is None:
             texts, labels = load_sample_dataset(self.sample_csv)
             self._impl = BaselineTextClassifier().fit(texts, labels)
         self.tier = "baseline"
