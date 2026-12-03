@@ -26,4 +26,6 @@ export const api = {
   feedback: (recordId, correctLabel, modelWasCorrect) =>
     post('/feedback', { recordId, correctLabel, modelWasCorrect }),
   transliterate: (text) => post('/transliterate', { text }),
+  analyze: (text, { task = 'sentiment', disable = [], normalize = true } = {}) =>
+    post('/analyze', { text, task, disable, normalize }),
 }

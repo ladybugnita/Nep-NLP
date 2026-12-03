@@ -1,0 +1,34 @@
+# Packaging for the standalone `nepnorm` library only (the FastAPI `app` is not packaged).
+#   pip install ./ml-service          -> provides `import nepnorm` and the `nepnorm` CLI
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nepnorm"
+version = "0.1.0"
+description = "Script-aware normalization for real-world Nepali text: Unicode fixes, Preeti conversion, script detection, Romanized->Devanagari transliteration, akshara-aware spelling correction."
+readme = "nepnorm/README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "NepNLP contributors" }]
+keywords = ["nepali", "devanagari", "transliteration", "normalization", "nlp", "low-resource"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Nepali",
+    "Topic :: Text Processing :: Linguistic",
+]
+dependencies = []
+
+[project.scripts]
+nepnorm = "nepnorm.__main__:main"
+
+[tool.setuptools]
+packages = ["nepnorm"]
+
+[tool.setuptools.package-data]
+nepnorm = ["data/*.txt", "data/*.tsv", "data/*.json", "data/*.md", "README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

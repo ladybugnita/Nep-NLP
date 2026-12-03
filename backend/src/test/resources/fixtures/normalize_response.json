@@ -1,0 +1,195 @@
+{
+  "original": "yo movie ekdam ramro cha",
+  "normalized": "यो movie एकदम राम्रो छ",
+  "steps": [
+    {
+      "name": "unicode",
+      "enabled": true,
+      "input": "yo movie ekdam ramro cha",
+      "output": "yo movie ekdam ramro cha",
+      "changed": false,
+      "details": {
+        "nfc_changed": false,
+        "zero_width_removed": 0,
+        "danda_fixed": 0,
+        "vowel_sequences_fixed": 0
+      },
+      "elapsed_ms": 0.029
+    },
+    {
+      "name": "legacy",
+      "enabled": true,
+      "input": "yo movie ekdam ramro cha",
+      "output": "yo movie ekdam ramro cha",
+      "changed": false,
+      "details": {
+        "font": "preeti",
+        "lines_converted": [],
+        "line_scores": [
+          {
+            "is_legacy": false,
+            "dict_hit_rate": 0.0,
+            "latin_hit_rate": 1.0,
+            "signature_rate": 0.0,
+            "n_words": 5
+          }
+        ]
+      },
+      "elapsed_ms": 0.127
+    },
+    {
+      "name": "detect",
+      "enabled": true,
+      "input": "yo movie ekdam ramro cha",
+      "output": "yo movie ekdam ramro cha",
+      "changed": false,
+      "details": {
+        "counts": {
+          "devanagari": 0,
+          "roman_nepali": 4,
+          "english": 1
+        },
+        "dominant": "roman_nepali",
+        "is_code_mixed": true
+      },
+      "elapsed_ms": 0.44
+    },
+    {
+      "name": "transliterate",
+      "enabled": true,
+      "input": "yo movie ekdam ramro cha",
+      "output": "यो movie एकदम राम्रो छ",
+      "changed": true,
+      "details": {
+        "mode": "script-aware",
+        "transliterator": "rule+lexicon+dictionary",
+        "converted": 4,
+        "kept_english": 1,
+        "changes": [
+          {
+            "from": "yo",
+            "to": "यो",
+            "source": "lexicon"
+          },
+          {
+            "from": "ekdam",
+            "to": "एकदम",
+            "source": "lexicon"
+          },
+          {
+            "from": "ramro",
+            "to": "राम्रो",
+            "source": "lexicon"
+          },
+          {
+            "from": "cha",
+            "to": "छ",
+            "source": "lexicon"
+          }
+        ]
+      },
+      "elapsed_ms": 0.035
+    },
+    {
+      "name": "spell",
+      "enabled": true,
+      "input": "यो movie एकदम राम्रो छ",
+      "output": "यो movie एकदम राम्रो छ",
+      "changed": false,
+      "details": {
+        "flagged": [],
+        "corrected": 0,
+        "unknown": 0,
+        "policy": {
+          "auto_max_cost": 0.45,
+          "min_margin": 0.2
+        }
+      },
+      "elapsed_ms": 0.089
+    }
+  ],
+  "detection": {
+    "tokens": [
+      {
+        "text": "yo",
+        "start": 0,
+        "end": 2,
+        "script": "roman_nepali",
+        "is_word": true,
+        "confidence": 0.9547
+      },
+      {
+        "text": " ",
+        "start": 2,
+        "end": 3,
+        "script": "other",
+        "is_word": false,
+        "confidence": 1.0
+      },
+      {
+        "text": "movie",
+        "start": 3,
+        "end": 8,
+        "script": "english",
+        "is_word": true,
+        "confidence": 0.9776
+      },
+      {
+        "text": " ",
+        "start": 8,
+        "end": 9,
+        "script": "other",
+        "is_word": false,
+        "confidence": 1.0
+      },
+      {
+        "text": "ekdam",
+        "start": 9,
+        "end": 14,
+        "script": "roman_nepali",
+        "is_word": true,
+        "confidence": 0.9862
+      },
+      {
+        "text": " ",
+        "start": 14,
+        "end": 15,
+        "script": "other",
+        "is_word": false,
+        "confidence": 1.0
+      },
+      {
+        "text": "ramro",
+        "start": 15,
+        "end": 20,
+        "script": "roman_nepali",
+        "is_word": true,
+        "confidence": 0.9861
+      },
+      {
+        "text": " ",
+        "start": 20,
+        "end": 21,
+        "script": "other",
+        "is_word": false,
+        "confidence": 1.0
+      },
+      {
+        "text": "cha",
+        "start": 21,
+        "end": 24,
+        "script": "roman_nepali",
+        "is_word": true,
+        "confidence": 0.9881
+      }
+    ],
+    "counts": {
+      "devanagari": 0,
+      "roman_nepali": 4,
+      "english": 1
+    },
+    "dominant": "roman_nepali",
+    "is_code_mixed": true
+  },
+  "total_ms": 0.747
+}

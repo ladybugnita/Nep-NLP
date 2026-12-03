@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 *.egg-info/
+ml-service/build/
+ml-service/dist/
 .venv/
 venv/
 env/
@@ -31,6 +33,8 @@ ml-service/data/raw/
 ml-service/data/news_train_full.csv
 ml-service/data/gold/
 ml-service/tools/label_news.html
+# Embeds a third-party font (not ours to redistribute).
+ml-service/tools/preeti_font_check.html
 
 # ---- Env / secrets ----
 .env

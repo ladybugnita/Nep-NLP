@@ -1,0 +1,103 @@
+{
+  "name": "demo_news_silver",
+  "description": "Preliminary run on what exists today: real scraped news headlines+ledes with keyword-rule (silver) topic labels. NOT a paper result.",
+  "dataset": {
+    "path": "data/news_train_full.csv",
+    "exclude_texts_from": [
+      "data/news_train.csv"
+    ],
+    "label_quality": "silver: keyword-rule distant supervision (scripts/scrape_news.py); est. ~85-90% precise, not hand-checked"
+  },
+  "split": {
+    "ratios": [
+      0.7,
+      0.0,
+      0.3
+    ],
+    "seed": 42,
+    "dedup_threshold": 0.8
+  },
+  "models": [
+    {
+      "type": "tfidf_baseline",
+      "name": "tfidf-lr"
+    }
+  ],
+  "conditions": [
+    {
+      "name": "clean"
+    },
+    {
+      "name": "unicode",
+      "perturbation": "unicode_noise",
+      "params": {
+        "rate": 0.3
+      }
+    },
+    {
+      "name": "preeti",
+      "perturbation": "preeti"
+    },
+    {
+      "name": "spelling@0.1",
+      "perturbation": "spelling",
+      "params": {
+        "rate": 0.1
+      }
+    },
+    {
+      "name": "spelling@0.25",
+      "perturbation": "spelling",
+      "params": {
+        "rate": 0.25
+      }
+    },
+    {
+      "name": "spelling@0.5",
+      "perturbation": "spelling",
+      "params": {
+        "rate": 0.5
+      }
+    },
+    {
+      "name": "romanized",
+      "perturbation": "romanize"
+    },
+    {
+      "name": "codemix@0.05",
+      "perturbation": "code_mix",
+      "params": {
+        "rate": 0.05
+      }
+    },
+    {
+      "name": "codemix@max",
+      "perturbation": "code_mix",
+      "params": {
+        "rate": 1.0
+      },
+      "note": "every word with an English entry in eval/data/en_subs.tsv is replaced; see achieved_rate"
+    }
+  ],
+  "normalization_variants": [
+    "none",
+    "full",
+    "ablate:unicode",
+    "ablate:legacy",
+    "ablate:detect",
+    "ablate:transliterate",
+    "ablate:spell"
+  ],
+  "perturbation_seeds": [
+    13,
+    42,
+    1234
+  ],
+  "ablation_seeds": 1,
+  "bootstrap": 1000,
+  "warnings": [
+    "silver labels (keyword rules) — measures robustness of a keyword-learnable task, not sentiment",
+    "topic task, not the paper's sentiment task",
+    "code-mixing rate is limited by the small English substitution lexicon (eval/data/en_subs.tsv): see achieved_rate per condition"
+  ]
+}

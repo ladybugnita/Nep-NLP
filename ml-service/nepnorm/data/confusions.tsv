@@ -1,0 +1,24 @@
+# Confusion model for Nepali spelling correction (v0, 2026-09-27, hand-set costs).
+# Each line: cost<TAB>space-separated interchangeable forms<TAB>label
+# Every pair inside a group costs `cost` (lower = more common confusion). Forms may be
+# multi-character (e.g. ृ vs ्रि). Edit this file to change the model — no code changes.
+# TODO(human): re-estimate costs from real misspellings once a spelling gold set exists.
+0.3	ि ी	short/long i sign
+0.3	ु ू	short/long u sign
+0.3	इ ई	short/long i
+0.3	उ ऊ	short/long u
+0.2	ं ँ	anusvara/chandrabindu
+0.4	श ष स	sibilants
+0.4	ब व	ba/wa
+0.5	ण न	retroflex/dental n
+0.5	ृ ्रि	ri vowel vs ra-cluster
+0.5	ज्ञ ग्य	gya
+0.6	क्ष छ	chha/ksha
+0.6	े ै	e/ai sign
+0.6	ो ौ	o/au sign
+0.6	ए ऐ	e/ai
+0.6	ओ औ	o/au
+0.8	ट त	retroflex/dental t
+0.8	ठ थ	retroflex/dental th
+0.8	ड द	retroflex/dental d
+0.8	ढ ध	retroflex/dental dh

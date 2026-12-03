@@ -16,6 +16,7 @@ ENV HF_HOME=/app/hf_cache
 RUN python -c "from transformers import AutoTokenizer, AutoModelForSeq2SeqLM; n='facebook/nllb-200-distilled-600M'; AutoTokenizer.from_pretrained(n); AutoModelForSeq2SeqLM.from_pretrained(n)"
 
 COPY app ./app
+COPY nepnorm ./nepnorm
 COPY data ./data
 
 RUN mkdir -p /app/models_store

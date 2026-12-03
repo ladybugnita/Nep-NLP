@@ -1,0 +1,260 @@
+{
+  "task": "sentiment",
+  "original": "service ekdam dhilo thiyo",
+  "model_input": "service एकदम ढिलो थियो",
+  "normalization": {
+    "original": "service ekdam dhilo thiyo",
+    "normalized": "service एकदम ढिलो थियो",
+    "steps": [
+      {
+        "name": "unicode",
+        "enabled": true,
+        "input": "service ekdam dhilo thiyo",
+        "output": "service ekdam dhilo thiyo",
+        "changed": false,
+        "details": {
+          "nfc_changed": false,
+          "zero_width_removed": 0,
+          "danda_fixed": 0,
+          "vowel_sequences_fixed": 0
+        },
+        "elapsed_ms": 0.148
+      },
+      {
+        "name": "legacy",
+        "enabled": true,
+        "input": "service ekdam dhilo thiyo",
+        "output": "service ekdam dhilo thiyo",
+        "changed": false,
+        "details": {
+          "font": "preeti",
+          "lines_converted": [],
+          "line_scores": [
+            {
+              "is_legacy": false,
+              "dict_hit_rate": 0.0,
+              "latin_hit_rate": 1.0,
+              "signature_rate": 0.0,
+              "n_words": 4
+            }
+          ]
+        },
+        "elapsed_ms": 33.62
+      },
+      {
+        "name": "detect",
+        "enabled": true,
+        "input": "service ekdam dhilo thiyo",
+        "output": "service ekdam dhilo thiyo",
+        "changed": false,
+        "details": {
+          "counts": {
+            "devanagari": 0,
+            "roman_nepali": 3,
+            "english": 1
+          },
+          "dominant": "roman_nepali",
+          "is_code_mixed": true
+        },
+        "elapsed_ms": 0.52
+      },
+      {
+        "name": "transliterate",
+        "enabled": true,
+        "input": "service ekdam dhilo thiyo",
+        "output": "service एकदम ढिलो थियो",
+        "changed": true,
+        "details": {
+          "mode": "script-aware",
+          "transliterator": "rule+lexicon+dictionary",
+          "converted": 3,
+          "kept_english": 1,
+          "changes": [
+            {
+              "from": "ekdam",
+              "to": "एकदम",
+              "source": "lexicon"
+            },
+            {
+              "from": "dhilo",
+              "to": "ढिलो",
+              "source": "lexicon"
+            },
+            {
+              "from": "thiyo",
+              "to": "थियो",
+              "source": "lexicon"
+            }
+          ]
+        },
+        "elapsed_ms": 0.759
+      },
+      {
+        "name": "spell",
+        "enabled": true,
+        "input": "service एकदम ढिलो थियो",
+        "output": "service एकदम ढिलो थियो",
+        "changed": false,
+        "details": {
+          "flagged": [],
+          "corrected": 0,
+          "unknown": 0,
+          "policy": {
+            "auto_max_cost": 0.45,
+            "min_margin": 0.2
+          }
+        },
+        "elapsed_ms": 0.452
+      }
+    ],
+    "detection": {
+      "tokens": [
+        {
+          "text": "service",
+          "start": 0,
+          "end": 7,
+          "script": "english",
+          "is_word": true,
+          "confidence": 0.9682
+        },
+        {
+          "text": " ",
+          "start": 7,
+          "end": 8,
+          "script": "other",
+          "is_word": false,
+          "confidence": 1.0
+        },
+        {
+          "text": "ekdam",
+          "start": 8,
+          "end": 13,
+          "script": "roman_nepali",
+          "is_word": true,
+          "confidence": 0.9868
+        },
+        {
+          "text": " ",
+          "start": 13,
+          "end": 14,
+          "script": "other",
+          "is_word": false,
+          "confidence": 1.0
+        },
+        {
+          "text": "dhilo",
+          "start": 14,
+          "end": 19,
+          "script": "roman_nepali",
+          "is_word": true,
+          "confidence": 0.9934
+        },
+        {
+          "text": " ",
+          "start": 19,
+          "end": 20,
+          "script": "other",
+          "is_word": false,
+          "confidence": 1.0
+        },
+        {
+          "text": "thiyo",
+          "start": 20,
+          "end": 25,
+          "script": "roman_nepali",
+          "is_word": true,
+          "confidence": 0.9979
+        }
+      ],
+      "counts": {
+        "devanagari": 0,
+        "roman_nepali": 3,
+        "english": 1
+      },
+      "dominant": "roman_nepali",
+      "is_code_mixed": true
+    },
+    "total_ms": 35.547
+  },
+  "prediction": {
+    "label": "नकारात्मक",
+    "confidence": 0.942516435629798,
+    "scores": [
+      {
+        "label": "नकारात्मक",
+        "score": 0.942516435629798
+      },
+      {
+        "label": "तटस्थ",
+        "score": 0.0309702885422737
+      },
+      {
+        "label": "सकारात्मक",
+        "score": 0.02651327582792835
+      }
+    ],
+    "model": "baseline",
+    "uncertain": false,
+    "uncertain_reason": null,
+    "calibrated": false
+  },
+  "without_normalization": {
+    "label": "तटस्थ",
+    "confidence": 0.3681143933994339,
+    "scores": [
+      {
+        "label": "तटस्थ",
+        "score": 0.3681143933994339
+      },
+      {
+        "label": "नकारात्मक",
+        "score": 0.32894740884259854
+      },
+      {
+        "label": "सकारात्मक",
+        "score": 0.30293819775796743
+      }
+    ],
+    "model": "baseline",
+    "uncertain": true,
+    "uncertain_reason": "confidence 0.37 < 0.50",
+    "calibrated": false
+  },
+  "changed_by_normalization": true,
+  "explanation": [
+    {
+      "word": "एकदम",
+      "start": 8,
+      "end": 12,
+      "weight": 0.1805,
+      "direction": "supports"
+    },
+    {
+      "word": "थियो",
+      "start": 18,
+      "end": 22,
+      "weight": 0.0423,
+      "direction": "supports"
+    },
+    {
+      "word": "ढिलो",
+      "start": 13,
+      "end": 17,
+      "weight": 0.0228,
+      "direction": "supports"
+    }
+  ],
+  "explanation_method": "occlusion",
+  "highlights": [
+    {
+      "word": "ढिलो",
+      "polarity": "negative"
+    }
+  ],
+  "timing_ms": {
+    "normalize": 35.745,
+    "predict": 2.985,
+    "explain": 2.713,
+    "total": 2934.807
+  }
+}
