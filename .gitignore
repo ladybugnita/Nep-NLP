@@ -48,5 +48,5 @@ Thumbs.db
 *.swp
 
 docs/
-# Evaluation error dumps contain third-party (scraped) news text: keep local only
+# Evaluation error dumps contain third-party (scraped) news text
 ml-service/results/errors_*.csv
