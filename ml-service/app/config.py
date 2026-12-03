@@ -38,3 +38,10 @@ ENABLE_TRANSLATION_DOWNLOAD = os.getenv("NEPNLP_ENABLE_TRANSLATION", "0") == "1"
 
 APP_TITLE = "NepNLP ML Service"
 APP_VERSION = "0.1.0"
+
+# "Uncertain" state for /analyze. These are a-priori defaults, NOT tuned or calibrated:
+# confidence scores are uncalibrated until an ECE check on a held-out set (eval harness).
+UNCERTAIN_THRESHOLD = float(os.getenv("NEPNLP_UNCERTAIN_THRESHOLD", "0.5"))
+UNCERTAIN_MARGIN = float(os.getenv("NEPNLP_UNCERTAIN_MARGIN", "0.1"))
+# Occlusion explanations are skipped above this many words (cost grows linearly).
+EXPLAIN_MAX_WORDS = int(os.getenv("NEPNLP_EXPLAIN_MAX_WORDS", "60"))

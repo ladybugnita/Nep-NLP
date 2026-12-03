@@ -1,0 +1,32 @@
+{
+  "name": "paper_sentiment",
+  "description": "TEMPLATE for the paper run. Needs the human-annotated dataset (scripts/export_dataset.py) and fine-tuned checkpoints (training/). Will fail until they exist.",
+  "dataset": {
+    "path": "data/annotated/sentiment_all.csv",
+    "label_quality": "gold: double-annotated + adjudicated (see manifest.json, kappa in results/iaa.json)"
+  },
+  "split": {"test_split": "test"},
+  "models": [
+    {"type": "tfidf_baseline", "name": "tfidf-lr"},
+    {"type": "hf_transformer", "name": "muril", "model_dir": "models_store/eval/muril"},
+    {"type": "hf_transformer", "name": "xlm-r", "model_dir": "models_store/eval/xlmr"},
+    {"type": "hf_transformer", "name": "nepberta", "model_dir": "models_store/eval/nepberta"}
+  ],
+  "conditions": [
+    {"name": "clean"},
+    {"name": "unicode", "perturbation": "unicode_noise", "params": {"rate": 0.3}},
+    {"name": "preeti", "perturbation": "preeti"},
+    {"name": "spelling@0.1", "perturbation": "spelling", "params": {"rate": 0.1}},
+    {"name": "spelling@0.25", "perturbation": "spelling", "params": {"rate": 0.25}},
+    {"name": "spelling@0.5", "perturbation": "spelling", "params": {"rate": 0.5}},
+    {"name": "romanized", "perturbation": "romanize"},
+    {"name": "codemix@0.1", "perturbation": "code_mix", "params": {"rate": 0.1}},
+    {"name": "codemix@0.25", "perturbation": "code_mix", "params": {"rate": 0.25}},
+    {"name": "codemix@0.5", "perturbation": "code_mix", "params": {"rate": 0.5}}
+  ],
+  "normalization_variants": ["none", "full", "ablate:unicode", "ablate:legacy", "ablate:detect", "ablate:transliterate", "ablate:spell"],
+  "perturbation_seeds": [13, 42, 1234],
+  "ablation_seeds": 3,
+  "bootstrap": 2000,
+  "notes": "Also evaluate the NATURAL Romanized/code-mixed test subset (script column) — the paper must not rely on synthetic perturbations alone. Fine-tuned models: 3 training seeds each (train on Colab, one checkpoint dir per seed)."
+}

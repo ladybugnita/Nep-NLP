@@ -1,0 +1,13 @@
+{
+  "_comment": "TODO(human): add PUBLIC feeds only after checking each site's Terms of Service and robots.txt, then set approved=true. Put a real contact in user_agent.",
+  "user_agent": "NepNLP-research-collector/0.1 (+https://github.com/ladybugnita/Nep-NLP; contact: TODO)",
+  "min_interval_s": 2.0,
+  "sources": [
+    {
+      "name": "example-source",
+      "feed_url": "https://example.org/feed.xml",
+      "approved": false,
+      "notes": "placeholder - replace; record ToS/robots.txt check date here"
+    }
+  ]
+}
