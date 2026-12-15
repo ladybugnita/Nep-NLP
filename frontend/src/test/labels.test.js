@@ -15,7 +15,7 @@ describe('summarizeStep', () => {
     expect(summarizeStep(step('unicode', { zero_width_removed: 2, danda_fixed: 1 }))).toBe('2 invisible chars removed · 1 danda fixed')
   })
   it('legacy', () => {
-    expect(summarizeStep(step('legacy', { lines_converted: [0] }))).toMatch(/Preeti detected — 1 line converted/)
+    expect(summarizeStep(step('legacy', { lines_converted: [0] }))).toMatch(/Preeti detected 1 line converted/)
     expect(summarizeStep(step('legacy', { lines_converted: [] }))).toBe('No legacy-font text')
   })
   it('detect reports code-mixing', () => {

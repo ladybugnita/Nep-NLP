@@ -1,8 +1,17 @@
-# Base dependencies — enough for the API + classical baselines (news, sentiment, spell-check).
-# The heavy transformer/translation stack lives in requirements-ml.txt (opt-in).
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
-pydantic==2.9.2
-scikit-learn==1.5.2
-joblib==1.4.2
-numpy==2.1.1
+# Base dependencies. Enough for the API + classical baselines (news, sentiment, spell-check).
+# The heavy transformer/translation stack lives in requirements-ml.txt.
+# Exact pins are used on Python 3.12 and older (the Docker image uses 3.11). Those pinned versions
+# have no ready-made wheels for Python 3.13+, so newer Pythons get these minimum versions instead.
+# scikit-learn/joblib match the versions that saved models_store/news_classifier/baseline.joblib.
+fastapi==0.115.0; python_version < "3.13"
+uvicorn[standard]==0.30.6; python_version < "3.13"
+pydantic==2.9.2; python_version < "3.13"
+scikit-learn==1.9.1; python_version < "3.13"
+joblib==1.6.0; python_version < "3.13"
+numpy==2.1.1; python_version < "3.13"
+fastapi>=0.115.0; python_version >= "3.13"
+uvicorn[standard]>=0.30.6; python_version >= "3.13"
+pydantic>=2.9.2; python_version >= "3.13"
+scikit-learn>=1.9.1; python_version >= "3.13"
+joblib>=1.6.0; python_version >= "3.13"
+numpy>=2.1.1; python_version >= "3.13"

@@ -11,7 +11,7 @@ const inRouter = (ui) => render(<MemoryRouter>{ui}</MemoryRouter>)
 
 describe('api client', () => {
   it('maps failures to actionable messages', () => {
-    expect(friendlyError(0)).toMatch(/free hosting/)
+    expect(friendlyError(0)).toMatch(/services are running/)
     expect(friendlyError(503)).toMatch(/waking up/)
     expect(friendlyError(400, { message: 'task: bad' })).toBe('task: bad')
   })
@@ -99,6 +99,6 @@ describe('Evaluation', () => {
     expect(within(card).getByText('+0.680')).toBeInTheDocument()
     expect(within(card).getByText('97%')).toBeInTheDocument()
     expect(within(card).getByText(/<0.001/)).toBeInTheDocument()
-    expect(within(card).getByText(/preliminary — small sample/)).toBeInTheDocument()
+    expect(within(card).getByText(/preliminary, small sample/)).toBeInTheDocument()
   })
 })
