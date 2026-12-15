@@ -49,7 +49,7 @@ five topics:
 That's much lower than the 96.3% the transformer scores on automatically labelled held-out data,
 and I think the hand-labelled number is the one to trust. The biggest weakness is economy and
 technology news being mistaken for politics. The full story, including my labelling rules and the
-limitations, is in my [technical report](report/nepnlp_report.pdf).
+limitations, is in my [technical report](report/nepnlp_report.md) ([PDF download](report/nepnlp_report.pdf?raw=true)).
 
 ## Architecture (at a glance)
 
