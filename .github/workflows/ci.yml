@@ -22,7 +22,8 @@ jobs:
 
   backend:
     name: Backend tests (Java)
-    runs-on: ubuntu-latest
+    # Embedded MongoDB 7.0.x (flapdoodle) has no Ubuntu 24.04 build, so pin 22.04.
+    runs-on: ubuntu-22.04
     defaults:
       run:
         working-directory: backend
