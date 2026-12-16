@@ -23,7 +23,16 @@ export default function App() {
   const ActiveComp = TABS.find((t) => t.id === active).comp
 
   useEffect(() => {
-    api.mlInfo().then(setInfo).catch(() => setInfo(null))
+    // The page can load before the backend has finished starting, so retry until it answers.
+    let cancelled = false
+    let timer
+    const check = () => {
+      api.mlInfo()
+        .then((data) => { if (!cancelled) setInfo(data) })
+        .catch(() => { if (!cancelled) timer = setTimeout(check, 3000) })
+    }
+    check()
+    return () => { cancelled = true; clearTimeout(timer) }
   }, [])
 
   useEffect(() => {
