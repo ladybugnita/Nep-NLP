@@ -110,10 +110,10 @@ python -m training.train_classifier --task news --model transformer \
 
 > **Honest note on accuracy:** distant-supervision labels are ~85–90% precise, which *caps*
 > model accuracy around there. Reaching a trustworthy **95%** needs hand-verified labels and
-> more balanced data (esp. tech/entertainment) — that hand-labelling is the real
+> more balanced data (esp. tech/entertainment). That hand-labelling is the real
 > standout work, and the pipeline here is built to reach it once you add clean labels.
 
-### Gold test set — the credible accuracy number
+### Gold test set (the credible accuracy number)
 
 Distant-supervision labels are noisy, so measuring on them is circular. Build a small
 **hand-labelled gold set** sampled from *all* articles (including the hard ones the keyword
@@ -130,7 +130,7 @@ python scripts/make_gold_sample.py --pool data/gold/pool.csv --n 300
 python scripts/eval_gold.py --gold data/gold/gold.csv
 ```
 
-Report that gold accuracy in your write-up / model card — it's the honest, defensible figure
+Report that gold accuracy in your write-up / model card. It's the honest, defensible figure
 (and reporting inter-annotator agreement if a friend labels an overlap is even stronger).
 
 ## Tests
